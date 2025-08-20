@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>承認欲求チェッカー【完全修正プレミアム版】</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        .gradient-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+        
+        .option-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+        
+        .option-btn:hover:not(.selected) {
+            background: rgba(102, 126, 234, 0.1);
+            border-color: rgba(102, 126, 234, 0.3);
+            transform: translateX(5px);
+        }
+        
+        .option-btn.selected {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.3) 0%, rgba(118, 75, 162, 0.3) 100%);
+            border-color: #667eea;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .progress-bar {
+            background: rgba(255,255,255,0.1);
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+        }
+        
+        .type-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.04) 100%);
+            border-left: 4px solid #667eea;
+            backdrop-filter: blur(10px);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .pulse-effect {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 400px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+        
+        h1 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .mode-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .mode-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+            border: 2px solid rgba(255,255,255,0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .mode-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+        
+        .mode-card.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
+        }
+    </style>
+</head>
+<body class="text-white">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header -->
+        <header class="text-center mb-12">
+            <div class="mb-6">
+                <i class="fas fa-brain text-6xl text-purple-400 mb-4"></i>
+            </div>
+            <h1 class="text-6xl font-bold mb-6">
+                承認欲求チェッカー
+            </h1>
+            <div class="h-1 w-32 mx-auto mb-6 rounded-full bg-gradient-to-r from-blue-400 to-purple-500"></div>
+            <p class="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
+                恋人を思い浮かべて質問に答えることで、相手の承認欲求のタイプを19の分類から分析し、
+                関係構築のための具体的なアドバイスを提供します。
+            </p>
+        </header>
+
+        <!-- Mode Selection -->
+        <div id="mode-selection" class="mb-8">
+            <h2 class="text-3xl font-bold text-center mb-6">診断モードを選択</h2>
+            <div class="mode-selector">
+                <div class="mode-card rounded-xl p-6 text-center" onclick="selectMode('simple')">
+                    <i class="fas fa-tachometer-alt text-4xl mb-4 text-blue-400"></i>
+                    <h3 class="text-2xl font-bold mb-2">簡易版</h3>
+                    <p class="text-gray-300 mb-4">15問・約5分</p>
+                    <p class="text-sm text-gray-400">手軽に基本的な傾向を把握</p>
+                </div>
+                <div class="mode-card rounded-xl p-6 text-center" onclick="selectMode('detailed')">
+                    <i class="fas fa-microscope text-4xl mb-4 text-purple-400"></i>
+                    <h3 class="text-2xl font-bold mb-2">精密版</h3>
+                    <p class="text-gray-300 mb-4">30問・約10分</p>
+                    <p class="text-sm text-gray-400">詳細で高精度な分析結果</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div id="progress-container" class="mb-8 hidden">
+            <div class="progress-bar rounded-full h-4 mb-2">
+                <div class="progress-fill h-full rounded-full" style="width: 0%"></div>
+            </div>
+            <p class="text-center text-gray-400">進捗: <span id="progress-text">0/15</span></p>
+        </div>
+
+        <!-- Questions Section -->
+        <div id="questions-section" class="hidden">
+            <!-- Questions will be inserted here by JavaScript -->
+        </div>
+
+        <!-- Results Section -->
+        <div id="results-section" class="hidden">
+            <div class="gradient-card rounded-2xl p-8 mb-8 fade-in">
+                <h2 class="text-4xl font-bold text-center mb-8">
+                    <i class="fas fa-chart-pie mr-4 text-purple-400"></i>診断結果
+                </h2>
+                <div id="results-content">
+                    <!-- Results will be inserted here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Reset Button -->
+        <div id="reset-container" class="text-center hidden">
+            <button id="reset-btn" class="btn-primary px-8 py-4 rounded-xl text-xl font-bold">
+                <i class="fas fa-redo mr-3"></i>もう一度診断する
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 19タイプの詳細データ
+        const approvalTypes = {
+            '1': {
+                name: '承認飢餓型',
+                subtitle: '愛に飢えた寂しがり屋',
+                description: '無条件の愛に飢え、見捨てられることを極度に恐れる',
+                color: '#ff6b6b',
+                keywords: ['依存', '不安', '愛情確認', '見捨てられ恐怖'],
+                advice: '「何があっても絶対に味方だから」という安心感を与え続けることが最重要'
+            },
+            '2': {
+                name: '甘えたい×優等生型',
+                subtitle: 'しっかり者の仮面を被った甘えん坊',
+                description: 'しっかり者の鎧で、本当は甘えたい本音を隠している',
+                color: '#4ecdc4',
+                keywords: ['責任感', '完璧主義', '甘え', '期待'],
+                advice: '「頑張ってるね」と努力を認めつつ、甘えても良い環境を作ってあげる'
+            },
+            '3': {
+                name: '自己重要感モンスター型',
+                subtitle: '特別扱いを求める王様・女王様',
+                description: '特別扱いされることで自己価値を確認する承認中毒者',
+                color: '#45b7d1',
+                keywords: ['プライド', '特別感', '優越感', '支配欲'],
+                advice: '「他の人とは違う特別な存在」として扱い、プライドを満たしてあげる'
+            },
+            '4': {
+                name: '理解されたい哲学者型',
+                subtitle: '深い思考を理解してほしい知識人',
+                description: '浅い自分で括られることを嫌い、深い自分の本質を理解されたい',
+                color: '#96ceb4',
+                keywords: ['深層', '哲学', '本質', '孤高'],
+                advice: '表面的でない深いレベルでの理解と共感を示すことが鍵'
+            },
+            '5': {
+                name: '劣等感ドライブ型',
+                subtitle: '見返してやりたい努力家',
+                description: '劣等感を努力のエネルギーに変換して頑張る根性論者',
+                color: '#feca57',
+                keywords: ['努力', '見返し', '劣等感', '根性'],
+                advice: '見えない努力や頑張りを具体的に褒めて認めてあげる'
+            },
+            '6': {
+                name: '自己犠牲ヒーロー型',
+                subtitle: '誰かのために頑張る献身者',
+                description: '人のために尽くすことで自分の存在価値を見出す',
+                color: '#ff7675',
+                keywords: ['献身', '奉仕', '感謝', '自己犠牲'],
+                advice: '「あなたがいなければダメ」という感謝を具体的に伝える'
+            },
+            '7': {
+                name: '目立ちたがりエンタメ型',
+                subtitle: '場を盛り上げる天然エンターテイナー',
+                description: '笑わせたり注目されることが生きがいの陽キャ',
+                color: '#fd79a8',
+                keywords: ['注目', '笑い', '盛り上げ', '人気'],
+                advice: '最高の観客になって、オーバーリアクションで反応してあげる'
+            },
+            '8': {
+                name: '聞き役でいたい共感型',
+                subtitle: '心に寄り添う優しきカウンセラー',
+                description: '人の話を聞くことで自分の価値を見出す共感力の高い人',
+                color: '#a29bfe',
+                keywords: ['共感', '傾聴', '癒し', '理解'],
+                advice: '逆に話を聞いてもらい、その共感力の素晴らしさを認める'
+            },
+            '9': {
+                name: '頼られたい万能タイプ',
+                subtitle: 'デキる人として尊敬されたい実力者',
+                description: '有能で頼られる存在として自分の価値を証明したい',
+                color: '#6c5ce7',
+                keywords: ['有能', '信頼', '実力', '頼り'],
+                advice: '能力を100%信頼し、重要な決定を任せて頼りにする'
+            },
+            '10': {
+                name: '人生逆転ロマン型',
+                subtitle: 'いつか大成功する夢想家',
+                description: '現在の状況を劇的に逆転させて成功したい野心家',
+                color: '#00b894',
+                keywords: ['野心', '逆転', '成功', '可能性'],
+                advice: '現在でなく未来の可能性を信じて応援し続ける'
+            },
+            '11': {
+                name: '存在証明型',
+                subtitle: '注目の中心にいたいスポットライト症候群',
+                description: '注目されることで生きている実感を得る目立ちたがり',
+                color: '#e17055',
+                keywords: ['注目', '存在感', '中心', '華やか'],
+                advice: '専属の照明係として、常にスポットライトを当て続ける'
+            },
+            '12': {
+                name: '無感情・合理主義型',
+                subtitle: '論理と効率を愛する孤高のストラテジスト',
+                description: '感情より論理を重視し、合理的判断力を認められたい',
+                color: '#636e72',
+                keywords: ['論理', '合理', '効率', '冷静'],
+                advice: '感情的でなく論理的なアプローチで、判断力を評価する'
+            },
+            '13': {
+                name: '仕切り屋・采配型',
+                subtitle: '場をコントロールする生まれつきの司令塔',
+                description: '人や状況をコントロールすることに快感を覚えるリーダー',
+                color: '#2d3436',
+                keywords: ['支配', 'コントロール', 'リーダー', '采配'],
+                advice: '操られる側に回り、気持ちよく采配を振るわせてあげる'
+            },
+            '14': {
+                name: '貢献欲求型',
+                subtitle: '役に立つことでしか価値を感じられないサポーター',
+                description: '誰かの役に立つことで存在価値を実感する奉仕者',
+                color: '#00cec9',
+                keywords: ['貢献', '役立ち', '奉仕', '価値'],
+                advice: '具体的にどう助かっているかを詳細に感謝して伝える'
+            },
+            '15': {
+                name: '審美承認型',
+                subtitle: 'センスと美しさを追求する孤高のアーティスト',
+                description: '自分の美的センスや世界観を理解され評価されたい',
+                color: '#e84393',
+                keywords: ['美的', 'センス', '世界観', 'アート'],
+                advice: 'センスの奥にある哲学や美学を理解し言語化してあげる'
+            },
+            '16': {
+                name: '無欲演出型',
+                subtitle: '興味ないフリで自分を守る臆病なハリネズミ',
+                description: '本当は特別扱いされたいが、それがバレるのを恐れている',
+                color: '#74b9ff',
+                keywords: ['ツンデレ', '防御', '照れ', '素直になれない'],
+                advice: '言葉でなく行動で愛情を示し、プレッシャーを与えずに接する'
+            },
+            '17': {
+                name: '感性アピール型',
+                subtitle: '独特の感性を分かってほしい感覚派アーティスト',
+                description: '普通を嫌い、自分の感性や世界観を共感されたい',
+                color: '#fd79a8',
+                keywords: ['感性', '独特', '芸術', '感覚'],
+                advice: '論理でなく感覚で共鳴し、その感性の素晴らしさを認める'
+            },
+            '18': {
+                name: '競争×自己否定型',
+                subtitle: '他人と比べて落ち込む傷つきやすい努力家',
+                description: '常に他人と比較して劣等感に苛まれる競争主義者',
+                color: '#fdcb6e',
+                keywords: ['比較', '劣等感', '競争', '努力'],
+                advice: '他人との比較でなく、絶対評価で価値を認めてあげる'
+            },
+            '19': {
+                name: '理想追求型',
+                subtitle: '高い理想を追求する思想家',
+                description: '妥協を嫌い、本質や理想を共に追求できる理解者を求める',
+                color: '#00b894',
+                keywords: ['理想', '本質', '哲学', '完璧'],
+                advice: '高い理想を理解し共鳴できる唯一の理解者になる'
+            }
+        };
+
+        // 質問データ（30問 - 精密版）
+        const detailedQuestions = [
+            {
+                id: 1,
+                text: 'デートプランを立てる時、この人はどんなスタンス？',
+                options: [
+                    { text: '「君の行きたいところでいいよ」と、相手に合わせようとする', types: {'8': 1, '2': 1} },
+                    { text: '「この店、予約しといたから」と、スマートにリードしてくれる', types: {'9': 2, '13': 1} },
+                    { text: '「俺/私が楽しませてあげる！」と、エンタメ性を重視する', types: {'7': 2, '11': 1} },
+                    { text: '「任せて。最高のプランにしてあげる」と、完璧な計画を立てて仕切る', types: {'13': 2, '3': 1} }
+                ]
+            },
+            {
+                id: 2,
+                text: 'あなたが仕事の愚痴をこぼした時、最初の反応は？',
+                options: [
+                    { text: '「そっか、大変だったね…」と、まず感情に寄り添ってくれる', types: {'8': 2, '6': 1} },
+                    { text: '「それは君がこうすれば良かったんじゃない？」と、冷静に分析し始める', types: {'12': 2, '9': 1} },
+                    { text: '「大丈夫、私がついてるから！」と、全力で励ましてくれる', types: {'6': 2, '1': 1} },
+                    { text: '「そんな会社、辞めちゃいなよ！」と、大きな夢を語る', types: {'10': 2, '19': 1} }
+                ]
+            },
+            {
+                id: 3,
+                text: '記念日や誕生日のプレゼント選びで、何を重視する？',
+                options: [
+                    { text: 'あなたが欲しがっていた物を、的確に覚えていて贈る', types: {'9': 2, '8': 1} },
+                    { text: 'サプライズで、あなたをあっと驚かせようとする', types: {'7': 2, '11': 1} },
+                    { text: '値段やブランドよりも、2人だけの意味やストーリーを込める', types: {'4': 2, '1': 1} },
+                    { text: '自分のセンスを信じ、「これが君に似合うはず」という物を選ぶ', types: {'15': 2, '17': 1} }
+                ]
+            },
+            {
+                id: 4,
+                text: 'あなたが他の異性の話をすると、どんな態度を取る？',
+                options: [
+                    { text: '「へぇ、そうなんだ」と、興味ないフリをして、少し空気が重くなる', types: {'16': 2, '1': 1} },
+                    { text: '「その人、どんな人？」と、笑顔で聞きながらも情報収集している', types: {'5': 2, '18': 1} },
+                    { text: '「俺/私より素敵な人なんていないでしょ？」と、自信満々にマウントを取る', types: {'3': 2, '11': 1} },
+                    { text: '「楽しそうで何よりだよ」と、大人な対応をするが内心寂しそう', types: {'2': 2, '8': 1} }
+                ]
+            },
+            {
+                id: 5,
+                text: '2人でいる時の会話で、一番楽しそうなのは？',
+                options: [
+                    { text: '自分の武勇伝や、いかに自分がすごいかを語っている時', types: {'3': 2, '5': 1} },
+                    { text: '2人の将来や、人生の価値観について深く語り合っている時', types: {'4': 2, '19': 1} },
+                    { text: 'あなたの悩みを聞き、「役に立てた」と実感している時', types: {'6': 2, '14': 1} },
+                    { text: 'あなたに外見やセンスを褒められている時', types: {'15': 2, '11': 1} }
+                ]
+            },
+            {
+                id: 6,
+                text: '喧嘩をした後の「ごめんね」の言い方は？',
+                options: [
+                    { text: 'プライドが邪魔して、なかなか素直に謝れない', types: {'3': 2, '13': 1} },
+                    { text: '「私が悪かった」と、すぐに自分の非を認めて謝る', types: {'2': 2, '1': 1} },
+                    { text: '何が悪かったかを論理的に説明し、改善点を提案する', types: {'12': 2, '9': 1} },
+                    { text: '「ごめん…嫌いにならないで」と、涙目で許しを乞う', types: {'1': 2, '18': 1} }
+                ]
+            },
+            {
+                id: 7,
+                text: 'あなたの友人や家族に会う時、どう振る舞う？',
+                options: [
+                    { text: '「しっかりした恋人」だと思われるよう、完璧に振る舞う', types: {'2': 2, '9': 1} },
+                    { text: '持ち前のトーク力で、すぐに場に溶け込み、中心人物になる', types: {'7': 2, '11': 1} },
+                    { text: 'あなたの後ろに隠れるように、控えめで、あまり喋らない', types: {'16': 2, '8': 1} },
+                    { text: '「君の周りの人も、素敵な人ばっかりだね」と、環境ごと褒める', types: {'8': 2, '6': 1} }
+                ]
+            },
+            {
+                id: 8,
+                text: '恋人が、あなたに最も見せたい「自分」は？',
+                options: [
+                    { text: '頼りになり、尊敬される自分', types: {'9': 2, '13': 1} },
+                    { text: '面白くて、一緒にいて飽きない自分', types: {'7': 2, '10': 1} },
+                    { text: '優しくて、包容力のある自分', types: {'8': 2, '6': 1} },
+                    { text: '誰にも媚びない、自分だけの世界を持つ自分', types: {'19': 2, '4': 1} }
+                ]
+            },
+            {
+                id: 9,
+                text: 'この人が「自分、成長したな」と感じる瞬間は？',
+                options: [
+                    { text: 'かつてのライバルを、成績や収入で追い抜いた時', types: {'5': 2, '18': 1} },
+                    { text: '以前は理解できなかった、難解な本や映画が理解できた時', types: {'4': 2, '12': 1} },
+                    { text: '感情的にならず、問題を冷静に対処できた時', types: {'12': 2, '2': 1} },
+                    { text: '多くの人の前で、堂々と自分の意見を言えた時', types: {'11': 2, '3': 1} }
+                ]
+            },
+            {
+                id: 10,
+                text: '恋人があなたに求める「究極の癒し」は？',
+                options: [
+                    { text: '「お疲れ様」と、何も聞かずにただ抱きしめてくれること', types: {'2': 2, '1': 1} },
+                    { text: '「大丈夫？何かあった？」と、とことん話を聞いてくれること', types: {'1': 2, '8': 1} },
+                    { text: '「よしよし、偉いね」と、子供のように甘やかしてくれること', types: {'2': 2, '16': 1} },
+                    { text: '何も言わずそっとそばにいて、必要な時だけ支えてくれること', types: {'16': 2, '19': 1} }
+                ]
+            },
+            {
+                id: 11,
+                text: 'あなたに「本当に私のこと好き？」と聞く時、その裏にある本音は？',
+                options: [
+                    { text: '「好きって言ってくれないと、不安で死んじゃう」という見捨てられ不安', types: {'1': 2, '18': 1} },
+                    { text: '「私のどこが好きなのか、具体的に言って安心させて」という価値の確認', types: {'18': 2, '5': 1} },
+                    { text: '「他の誰よりも、私のことを一番に考えてる？」という独占欲の確認', types: {'11': 2, '3': 1} },
+                    { text: 'これは愛情を試すための、ただの「試し行動」である', types: {'1': 2, '16': 1} }
+                ]
+            },
+            {
+                id: 12,
+                text: '2人きりの空間で、どんな「わがまま」を言うことが多い？',
+                options: [
+                    { text: '「もっと会いたい」「もっとLINEして」というかまってちゃん系', types: {'1': 2, '11': 1} },
+                    { text: '「あれ取って」「これやって」と、身の回りの世話を焼かせる王様系', types: {'3': 2, '13': 1} },
+                    { text: '「疲れたから、もう何もしたくない」と、全てを放棄して寄りかかる', types: {'2': 2, '1': 1} },
+                    { text: '「私のことを、他の誰にも話さないで」という秘密主義系', types: {'19': 2, '4': 1} }
+                ]
+            },
+            {
+                id: 13,
+                text: '恋人が、あなたの前でだけ見せる「涙」。その理由は？',
+                options: [
+                    { text: '「もう頑張れない…」と、張り詰めていた糸が切れた時', types: {'2': 2, '5': 1} },
+                    { text: '「私なんて、あなたに相応しくない」と、劣等感に苛まれた時', types: {'18': 2, '1': 1} },
+                    { text: 'あなたからの、予期せぬ優しい言葉や行動に、感動した時', types: {'1': 2, '6': 1} },
+                    { text: '自分の理想や夢が、現実に打ち砕かれそうになった時', types: {'10': 2, '19': 1} }
+                ]
+            },
+            {
+                id: 14,
+                text: 'あなたが恋人の「見えない努力」に気づいて褒めた時の反応は？',
+                options: [
+                    { text: '「なんで分かったの！？」と、驚きと喜びで、一気に心を開く', types: {'5': 2, '2': 1} },
+                    { text: '「いや、全然そんなことないよ」と、照れながらも、口元が緩む', types: {'2': 2, '16': 1} },
+                    { text: '「当たり前でしょ」と、強がりながらも、その日はずっと機嫌が良い', types: {'3': 2, '13': 1} },
+                    { text: '「…見ててくれたんだ」と、静かに涙ぐむ', types: {'18': 2, '4': 1} }
+                ]
+            },
+            {
+                id: 15,
+                text: '究極的に、恋人があなたに求めている「役割」は？',
+                options: [
+                    { text: '全てを受け入れてくれる「絶対的な安全基地」としての役割', types: {'1': 2, '2': 1} },
+                    { text: '自分の才能を信じ、夢を応援してくれる「最高のサポーター」', types: {'10': 2, '5': 1} },
+                    { text: '自分の本当の価値を見出し、言葉にしてくれる「唯一の理解者」', types: {'4': 2, '19': 1} },
+                    { text: '自分のダメな部分も、笑って許してくれる「優しい保護者」', types: {'2': 2, '8': 1} }
+                ]
+            },
+            {
+                id: 16,
+                text: 'この人が密かに抱えているコンプレックスは？',
+                options: [
+                    { text: '学歴や、家柄に関すること', types: {'5': 2, '18': 1} },
+                    { text: 'コミュニケーション能力や人付き合い', types: {'8': 2, '16': 1} },
+                    { text: '容姿や、スタイルに関すること', types: {'18': 2, '15': 1} },
+                    { text: 'センスや、才能に関すること', types: {'17': 2, '4': 1} }
+                ]
+            },
+            {
+                id: 17,
+                text: '精神的に追い詰められた時、どうなる？',
+                options: [
+                    { text: '全てを投げ出し、ひたすら眠り続ける', types: {'2': 2, '16': 1} },
+                    { text: '誰彼構わず攻撃的になり、八つ当たりする', types: {'3': 2, '13': 1} },
+                    { text: '黙って、どこかに姿を消す（音信不通になる）', types: {'16': 2, '19': 1} },
+                    { text: '「もう無理…助けて…」と、あなたに泣きついてくる', types: {'1': 2, '2': 1} }
+                ]
+            },
+            {
+                id: 18,
+                text: 'あなたが他の人と楽しそうに話しているのを見た時、後で何と言う？',
+                options: [
+                    { text: '「さっき、誰と話してたの？楽しそうだったね（目が笑っていない）」', types: {'1': 2, '3': 1} },
+                    { text: '「俺/私より、あの人といる方が楽しい？」と、ストレートに不安をぶつける', types: {'18': 2, '1': 1} },
+                    { text: 'そのことには触れず、いつもより少しだけ、そっけない態度を取る', types: {'16': 2, '2': 1} },
+                    { text: '「人気者だね！でも、俺/私を不安にさせたらダメだよ？」と冗談っぽく釘を刺す', types: {'3': 2, '7': 1} }
+                ]
+            },
+            {
+                id: 19,
+                text: 'この人が、あなたにしてあげたい究極のことは？',
+                options: [
+                    { text: 'あなたの夢を、全力でサポートすること', types: {'6': 2, '14': 1} },
+                    { text: 'あなたを、誰よりも笑わせること', types: {'7': 2, '11': 1} },
+                    { text: 'あなたを、経済的に困らせないこと', types: {'9': 2, '5': 1} },
+                    { text: 'あなたを、退屈させないこと', types: {'10': 2, '17': 1} }
+                ]
+            },
+            {
+                id: 20,
+                text: 'この人の「優しさ」は、何でできている？',
+                options: [
+                    { text: '共感力 - 相手の気持ちを理解したいという思い', types: {'8': 2, '6': 1} },
+                    { text: '責任感 - きちんとしなければという義務感', types: {'2': 2, '9': 1} },
+                    { text: '自己犠牲 - 自分より相手を優先したいという気持ち', types: {'6': 2, '14': 1} },
+                    { text: '見捨てられたくないという恐怖心', types: {'1': 2, '18': 1} }
+                ]
+            },
+            {
+                id: 21,
+                text: 'この人が人生で最も避けたいことは？',
+                options: [
+                    { text: '平凡で、退屈な人生を送ること', types: {'10': 2, '11': 1} },
+                    { text: '誰にも理解されず、孤独に死んでいくこと', types: {'4': 2, '19': 1} },
+                    { text: '他人に馬鹿にされたまま、人生を終えること', types: {'5': 2, '18': 1} },
+                    { text: '大切な人を、自分の力で守れないこと', types: {'6': 2, '9': 1} }
+                ]
+            },
+            {
+                id: 22,
+                text: 'この人が無意識にマウントを取ってしまう相手は？',
+                options: [
+                    { text: '自分より、明らかに格下だと思う相手', types: {'3': 2, '13': 1} },
+                    { text: '自分が、コンプレックスを抱いている相手', types: {'5': 2, '18': 1} },
+                    { text: '自分の価値観を、理解しようとしない相手', types: {'19': 2, '4': 1} },
+                    { text: 'あなたの、元恋人や親しい異性', types: {'1': 2, '3': 1} }
+                ]
+            },
+            {
+                id: 23,
+                text: '自分の「世界観」を否定されたら？',
+                options: [
+                    { text: '「センスの分からない人だ」と、心の中で見下し、距離を置く', types: {'17': 2, '15': 1} },
+                    { text: '「なぜそう思うのか」と、相手の意見に興味津々で質問する', types: {'4': 2, '12': 1} },
+                    { text: '「そんなことない！」と、感情的に反論する', types: {'11': 2, '7': 1} },
+                    { text: '「まあ、人それぞれだから」と、平静を装い、深く傷つく', types: {'16': 2, '2': 1} }
+                ]
+            },
+            {
+                id: 24,
+                text: 'この人の「完璧主義」は、どこに向けられる？',
+                options: [
+                    { text: '他人からの見え方、評価', types: {'2': 2, '11': 1} },
+                    { text: '仕事のクオリティ、成果物', types: {'9': 2, '5': 1} },
+                    { text: '自分の知識や、理論の正しさ', types: {'12': 2, '4': 1} },
+                    { text: '自分のライフスタイルや、美学', types: {'15': 2, '19': 1} }
+                ]
+            },
+            {
+                id: 25,
+                text: 'この人が最も「愛されてる」と感じるのはどんな時？',
+                options: [
+                    { text: 'あなたが他の誰よりも自分を優先し、特別扱いしてくれた時', types: {'11': 2, '3': 1} },
+                    { text: '自分のわがままや弱さを受け入れてくれた時', types: {'1': 2, '2': 1} },
+                    { text: '「すごいね」「素敵だね」と、頻繁に褒められた時', types: {'3': 2, '5': 1} },
+                    { text: '連絡をマメにくれたり、行動で愛情を示された時', types: {'1': 2, '14': 1} }
+                ]
+            },
+            {
+                id: 26,
+                text: 'この人は「束縛」されることについてどう考えている？',
+                options: [
+                    { text: '「愛されている証拠」と捉え、むしろ喜ぶ', types: {'1': 2, '11': 1} },
+                    { text: '絶対に嫌。自分の自由を奪われることを極端に嫌う', types: {'19': 2, '16': 1} },
+                    { text: '口では「嫌だ」と言うが、全く束縛されないと不安になる', types: {'1': 2, '16': 1} },
+                    { text: '束縛する側でいたい。コントロールされるのは嫌', types: {'13': 2, '3': 1} }
+                ]
+            },
+            {
+                id: 27,
+                text: 'この人は自分の「弱さ」をあなたに見せられる？',
+                options: [
+                    { text: '積極的に見せてくる。愛情や庇護欲を引き出そうとする', types: {'1': 2, '2': 1} },
+                    { text: '絶対に見せない。「強い人間」だと思われたい', types: {'13': 2, '9': 1} },
+                    { text: '弱さを見せた後、「幻滅した？」と過剰に心配する', types: {'5': 2, '18': 1} },
+                    { text: '弱さではなく、「誰にも理解されない孤高の悩み」として見せる', types: {'4': 2, '19': 1} }
+                ]
+            },
+            {
+                id: 28,
+                text: 'この人は「将来の夢」を語る？その内容は？',
+                options: [
+                    { text: '「有名になりたい」など、他者からの承認や名声を求める夢', types: {'11': 2, '10': 1} },
+                    { text: '「好きな人と穏やかに暮らしたい」など、安定と安心を求める夢', types: {'8': 2, '1': 1} },
+                    { text: '「お金持ちになって自由に生きたい」など、経済的自由を求める夢', types: {'10': 2, '5': 1} },
+                    { text: '具体的な夢は語らない。現実的に物事を考えている', types: {'12': 2, '16': 1} }
+                ]
+            },
+            {
+                id: 29,
+                text: 'あなたが相手にしてあげられる「究極の奉仕」とは？',
+                options: [
+                    { text: '相手の存在そのものを、どんな状態でも100%肯定し続ける', types: {'1': 2, '8': 1} },
+                    { text: '相手の経済的・将来的不安を、あなたの力で全て取り除いてあげる', types: {'9': 2, '6': 1} },
+                    { text: '相手の孤独に寄り添い、世界で唯一の理解者であり続ける', types: {'4': 2, '19': 1} },
+                    { text: '相手が望むなら、その支配を喜んで受け入れ、思い通りにさせる', types: {'13': 2, '3': 1} }
+                ]
+            },
+            {
+                id: 30,
+                text: 'この関係において、相手があなたに求めている究極の役割は？',
+                options: [
+                    { text: '私を決して裏切らず、全てを受け入れてくれる【絶対的な安全地帯】', types: {'1': 2, '2': 1} },
+                    { text: '私を退屈させず、常に新しい世界を見せてくれる【最高のエンターテイナー】', types: {'7': 2, '10': 1} },
+                    { text: '私を導き、私の人生を思い通りに采配してくれる【頼れる支配者】', types: {'13': 2, '9': 1} },
+                    { text: '私の才能やセンスを誰よりも理解し、賞賛してくれる【唯一の理解者】', types: {'4': 2, '15': 1} }
+                ]
+            }
+        ];
+
+        // 簡易版質問（15問）
+        const simpleQuestions = detailedQuestions.slice(0, 15);
+
+        // 状態管理
+        let currentMode = '';
+        let currentQuestions = [];
+        let currentQuestion = 0;
+        let answers = {};
+        let scores = {};
+
+        // DOM要素
+        const modeSelection = document.getElementById('mode-selection');
+        const progressContainer = document.getElementById('progress-container');
+        const questionsSection = document.getElementById('questions-section');
+        const resultsSection = document.getElementById('results-section');
+        const resetContainer = document.getElementById('reset-container');
+        const progressFill = document.querySelector('.progress-fill');
+        const progressText = document.getElementById('progress-text');
+
+        // モード選択
+        function selectMode(mode) {
+            currentMode = mode;
+            currentQuestions = mode === 'simple' ? simpleQuestions : detailedQuestions;
+            modeSelection.style.display = 'none';
+            progressContainer.classList.remove('hidden');
+            questionsSection.classList.remove('hidden');
+            
+            // スコア初期化
+            scores = {};
+            for (let i = 1; i <= 19; i++) {
+                scores[i.toString()] = 0;
+            }
+            
+            startDiagnosis();
+        }
+
+        function startDiagnosis() {
+            currentQuestion = 0;
+            answers = {};
+            showQuestion(currentQuestion);
+        }
+
+        function showQuestion(index) {
+            if (index >= currentQuestions.length) {
+                showResults();
+                return;
+            }
+
+            const question = currentQuestions[index];
+            
+            const questionHTML = `
+                <div class="gradient-card rounded-2xl p-8 mb-8 fade-in">
+                    <h3 class="text-2xl font-bold mb-6 text-purple-300">
+                        Q${question.id}. ${question.text}
+                    </h3>
+                    <div class="space-y-4">
+                        ${question.options.map((option, optIndex) => `
+                            <button class="option-btn w-full p-4 rounded-xl text-left transition-all duration-300" 
+                                    onclick="selectAnswer(${index}, ${JSON.stringify(option.types).replace(/"/g, '&quot;')}, this)">
+                                <div class="flex items-center">
+                                    <span class="font-bold text-purple-400 mr-4 text-lg">${String.fromCharCode(65 + optIndex)}.</span>
+                                    <span>${option.text}</span>
+                                </div>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            questionsSection.innerHTML = questionHTML;
+            updateProgress();
+        }
+
+        function selectAnswer(questionIndex, types, buttonElement) {
+            // 前の選択をクリア
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            // 現在の選択をハイライト
+            buttonElement.classList.add('selected');
+            
+            // スコアを更新
+            Object.entries(types).forEach(([type, score]) => {
+                scores[type] = (scores[type] || 0) + score;
+            });
+            
+            // 答えを記録
+            answers[questionIndex] = types;
+            
+            // 少し待ってから次の質問へ
+            setTimeout(() => {
+                currentQuestion++;
+                showQuestion(currentQuestion);
+            }, 500);
+        }
+
+        function updateProgress() {
+            const progress = (Object.keys(answers).length / currentQuestions.length) * 100;
+            progressFill.style.width = `${progress}%`;
+            progressText.textContent = `${Object.keys(answers).length}/${currentQuestions.length}`;
+        }
+
+        function analyzeResults() {
+            // スコアを降順でソート
+            const sortedTypes = Object.entries(scores)
+                .filter(([type, score]) => score > 0)
+                .sort(([,a], [,b]) => b - a);
+
+            const topType = sortedTypes[0];
+            const subTypes = sortedTypes.slice(1, 4);
+
+            return {
+                mainType: topType[0],
+                mainScore: topType[1],
+                subTypes: subTypes,
+                allScores: scores
+            };
+        }
+
+        function showResults() {
+            const results = analyzeResults();
+            const mainData = approvalTypes[results.mainType];
+
+            // レーダーチャート用データ準備
+            const chartLabels = [];
+            const chartData = [];
+            const chartColors = [];
+            
+            Object.entries(results.allScores).forEach(([type, score]) => {
+                if (score > 0) {
+                    chartLabels.push(approvalTypes[type].name);
+                    chartData.push(score);
+                    chartColors.push(approvalTypes[type].color);
+                }
+            });
+
+            let subTypesHTML = '';
+            if (results.subTypes.length > 0) {
+                subTypesHTML = `
+                    <div class="mt-8 type-card rounded-xl p-6">
+                        <h3 class="text-2xl font-bold mb-4 text-purple-300">
+                            <i class="fas fa-puzzle-piece mr-3"></i>サブタイプ
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            ${results.subTypes.map(([type, score]) => {
+                                const subData = approvalTypes[type];
+                                return `
+                                    <div class="bg-gray-800 rounded-lg p-4 border-l-4" style="border-color: ${subData.color}">
+                                        <h4 class="font-bold text-white text-lg">${subData.name}</h4>
+                                        <p class="text-gray-300 text-sm mb-2">${subData.subtitle}</p>
+                                        <div class="flex justify-between items-center">
+                                            <span class="text-xs text-gray-400">スコア: ${score}</span>
+                                            <div class="flex gap-1">
+                                                ${subData.keywords.slice(0, 2).map(keyword => 
+                                                    `<span class="px-2 py-1 bg-gray-700 rounded text-xs">${keyword}</span>`
+                                                ).join('')}
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            const resultsHTML = `
+                <div class="space-y-8">
+                    <!-- メイン結果 -->
+                    <div class="text-center mb-8">
+                        <div class="inline-block p-8 rounded-2xl" style="background: linear-gradient(135deg, ${mainData.color}20, ${mainData.color}10); border: 2px solid ${mainData.color}50;">
+                            <div class="text-6xl mb-4" style="color: ${mainData.color}">
+                                <i class="fas fa-crown"></i>
+                            </div>
+                            <h3 class="text-4xl font-bold mb-2" style="color: ${mainData.color}">${mainData.name}</h3>
+                            <p class="text-xl text-gray-300 mb-4">${mainData.subtitle}</p>
+                            <div class="flex justify-center gap-2 flex-wrap">
+                                ${mainData.keywords.map(keyword => 
+                                    `<span class="px-3 py-1 rounded-full text-sm border" style="border-color: ${mainData.color}; color: ${mainData.color}">${keyword}</span>`
+                                ).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- レーダーチャート -->
+                    <div class="type-card rounded-xl p-6">
+                        <h3 class="text-2xl font-bold mb-4 text-purple-300 text-center">
+                            <i class="fas fa-chart-radar mr-3"></i>承認欲求プロファイル
+                        </h3>
+                        <div class="chart-container">
+                            <canvas id="radarChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- 詳細分析 -->
+                    <div class="type-card rounded-xl p-6">
+                        <h3 class="text-2xl font-bold mb-4 text-purple-300">
+                            <i class="fas fa-search mr-3"></i>詳細分析
+                        </h3>
+                        <div class="space-y-6">
+                            <div>
+                                <h4 class="font-bold text-white mb-2 text-lg">基本特徴</h4>
+                                <p class="text-gray-300 leading-relaxed">${mainData.description}</p>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white mb-2 text-lg">関係構築のアドバイス</h4>
+                                <div class="bg-gradient-to-r from-purple-900 to-blue-900 p-4 rounded-lg">
+                                    <p class="text-white leading-relaxed">${mainData.advice}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${subTypesHTML}
+
+                    <!-- 診断詳細 -->
+                    <div class="type-card rounded-xl p-6">
+                        <h3 class="text-2xl font-bold mb-4 text-purple-300">
+                            <i class="fas fa-info-circle mr-3"></i>診断詳細
+                        </h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="text-center">
+                                <div class="text-3xl font-bold text-purple-400">${results.mainScore}</div>
+                                <div class="text-sm text-gray-400">メインスコア</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-3xl font-bold text-blue-400">${currentQuestions.length}</div>
+                                <div class="text-sm text-gray-400">回答数</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-3xl font-bold text-green-400">${results.subTypes.length}</div>
+                                <div class="text-sm text-gray-400">サブタイプ数</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-3xl font-bold text-yellow-400">${currentMode === 'simple' ? '簡易版' : '精密版'}</div>
+                                <div class="text-sm text-gray-400">診断モード</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('results-content').innerHTML = resultsHTML;
+            questionsSection.classList.add('hidden');
+            resultsSection.classList.remove('hidden');
+            resetContainer.classList.remove('hidden');
+            progressContainer.classList.add('hidden');
+
+            // レーダーチャート描画
+            setTimeout(() => {
+                drawRadarChart(chartLabels, chartData, chartColors);
+            }, 100);
+        }
+
+        function drawRadarChart(labels, data, colors) {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '承認欲求スコア',
+                        data: data,
+                        backgroundColor: 'rgba(102, 126, 234, 0.2)',
+                        borderColor: '#667eea',
+                        borderWidth: 2,
+                        pointBackgroundColor: colors,
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#fff'
+                            }
+                        }
+                    },
+                    scales: {
+                        r: {
+                            angleLines: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            pointLabels: {
+                                color: '#fff',
+                                font: {
+                                    size: 12
+                                }
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.5)',
+                                backdropColor: 'transparent'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function resetDiagnosis() {
+            currentQuestion = 0;
+            answers = {};
+            scores = {};
+            questionsSection.innerHTML = '';
+            resultsSection.classList.add('hidden');
+            resetContainer.classList.add('hidden');
+            modeSelection.style.display = 'block';
+            progressContainer.classList.add('hidden');
+            updateProgress();
+        }
+
+        // リセットボタンイベント
+        document.getElementById('reset-btn').addEventListener('click', resetDiagnosis);
+
+        // 初期化
+        updateProgress();
+    </script>
+</body>
+</html>
